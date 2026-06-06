@@ -1,0 +1,16 @@
+{
+  "name": "@secureme/browser-ext",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SecureMe browser extension — GenAI paste protection and real-time secret detection",
+  "type": "module",
+  "scripts": {
+    "dev": "tsc --watch",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "@types/chrome": "^0.0.300"
+  }
+}
