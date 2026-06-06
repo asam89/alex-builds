@@ -1,7 +1,20 @@
-export function RiskScoreCard() {
-  // Placeholder — will be wired to the core engine
-  const score = 100;
-  const grade = "A";
+"use client";
+
+interface RiskScoreCardProps {
+  score?: number;
+  grade?: string;
+  findingsCount?: number;
+}
+
+export function RiskScoreCard({ score = 100, grade = "A", findingsCount = 0 }: RiskScoreCardProps) {
+  const scoreColor =
+    score >= 90
+      ? "var(--color-low)"
+      : score >= 70
+        ? "var(--color-medium)"
+        : score >= 50
+          ? "var(--color-high)"
+          : "var(--color-critical)";
 
   return (
     <div
@@ -32,7 +45,7 @@ export function RiskScoreCard() {
             cy="60"
             r="52"
             fill="none"
-            stroke="var(--color-low)"
+            stroke={scoreColor}
             strokeWidth="8"
             strokeDasharray={`${(score / 100) * 327} 327`}
             strokeLinecap="round"
@@ -52,7 +65,9 @@ export function RiskScoreCard() {
         </div>
       </div>
       <p className="text-sm text-center" style={{ color: "var(--color-text-muted)" }}>
-        No issues detected. Run a scan to get your full security assessment.
+        {findingsCount === 0
+          ? "No issues detected. Run a scan to update."
+          : `${findingsCount} finding${findingsCount !== 1 ? "s" : ""} detected across scans.`}
       </p>
     </div>
   );

@@ -1,8 +1,50 @@
+"use client";
+
+import { useState, useMemo } from "react";
 import { RiskScoreCard } from "@/components/risk-score-card";
 import { ScanCard } from "@/components/scan-card";
 import { FeatureCard } from "@/components/feature-card";
+import { FindingsTable } from "@/components/findings-table";
+import { TextScannerModal } from "@/components/text-scanner-modal";
+import { PasswordCheckerModal } from "@/components/password-checker-modal";
+import { BreachCheckerModal } from "@/components/breach-checker-modal";
+import type { Finding } from "@/lib/types";
+
+type ModalType = "text" | "password" | "breach" | null;
+
+function calculateScore(findings: Finding[]): { score: number; grade: string } {
+  if (findings.length === 0) return { score: 100, grade: "A" };
+
+  const weights: Record<string, number> = {
+    critical: 25,
+    high: 15,
+    medium: 8,
+    low: 3,
+    info: 1,
+  };
+
+  let penalty = 0;
+  for (const f of findings) {
+    penalty += weights[f.severity] ?? 1;
+  }
+
+  const score = Math.max(0, 100 - penalty);
+  const grade =
+    score >= 90 ? "A" : score >= 75 ? "B" : score >= 60 ? "C" : score >= 40 ? "D" : "F";
+
+  return { score, grade };
+}
 
 export default function HomePage() {
+  const [findings, setFindings] = useState<Finding[]>([]);
+  const [activeModal, setActiveModal] = useState<ModalType>(null);
+
+  const { score, grade } = useMemo(() => calculateScore(findings), [findings]);
+
+  function handleTextResults(newFindings: Finding[]) {
+    setFindings((prev) => [...prev, ...newFindings]);
+  }
+
   return (
     <div className="min-h-screen" style={{ backgroundColor: "var(--color-bg)" }}>
       {/* Header */}
@@ -59,31 +101,34 @@ export default function HomePage() {
 
         {/* Risk Score + Quick Scans */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
-          <RiskScoreCard />
+          <RiskScoreCard score={score} grade={grade} findingsCount={findings.length} />
           <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
             <ScanCard
               title="Email Breach Check"
               description="Check if your email has appeared in known data breaches"
               icon="mail"
               action="Check Email"
+              onClick={() => setActiveModal("breach")}
             />
             <ScanCard
               title="Password Audit"
               description="Verify passwords haven't been exposed in breaches"
               icon="key"
               action="Check Password"
+              onClick={() => setActiveModal("password")}
             />
             <ScanCard
-              title="File Scanner"
-              description="Scan local files and directories for leaked secrets"
+              title="Text Scanner"
+              description="Paste any text, code, or config to scan for leaked secrets"
               icon="folder"
-              action="Scan Files"
+              action="Scan Text"
+              onClick={() => setActiveModal("text")}
             />
             <ScanCard
               title="GitHub Repos"
               description="Scan your public repositories for exposed credentials"
               icon="code"
-              action="Scan Repos"
+              action="Coming Soon"
             />
           </div>
         </div>
@@ -127,29 +172,9 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Recent Findings Placeholder */}
+        {/* Findings */}
         <section>
-          <h3 className="text-xl font-semibold mb-6" style={{ color: "var(--color-text)" }}>
-            Recent Findings
-          </h3>
-          <div
-            className="rounded-xl border p-8 text-center"
-            style={{
-              backgroundColor: "var(--color-surface)",
-              borderColor: "var(--color-border)",
-            }}
-          >
-            <p
-              className="text-lg mb-2"
-              style={{ color: "var(--color-text-muted)" }}
-            >
-              No findings yet
-            </p>
-            <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
-              Run your first scan to see results here. Start with an email breach
-              check or file scan.
-            </p>
-          </div>
+          <FindingsTable findings={findings} onClear={() => setFindings([])} />
         </section>
       </main>
 
@@ -179,6 +204,21 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+
+      {/* Modals */}
+      <TextScannerModal
+        open={activeModal === "text"}
+        onClose={() => setActiveModal(null)}
+        onResults={handleTextResults}
+      />
+      <PasswordCheckerModal
+        open={activeModal === "password"}
+        onClose={() => setActiveModal(null)}
+      />
+      <BreachCheckerModal
+        open={activeModal === "breach"}
+        onClose={() => setActiveModal(null)}
+      />
     </div>
   );
 }

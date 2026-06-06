@@ -1,8 +1,11 @@
+"use client";
+
 interface ScanCardProps {
   title: string;
   description: string;
   icon: "mail" | "key" | "folder" | "code";
   action: string;
+  onClick?: () => void;
 }
 
 const ICONS: Record<ScanCardProps["icon"], string> = {
@@ -13,7 +16,7 @@ const ICONS: Record<ScanCardProps["icon"], string> = {
   code: "M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4",
 };
 
-export function ScanCard({ title, description, icon, action }: ScanCardProps) {
+export function ScanCard({ title, description, icon, action, onClick }: ScanCardProps) {
   return (
     <div
       className="rounded-xl border p-5 flex flex-col justify-between transition-colors hover:border-indigo-500/50"
@@ -51,7 +54,8 @@ export function ScanCard({ title, description, icon, action }: ScanCardProps) {
         </p>
       </div>
       <button
-        className="w-full rounded-lg py-2 text-sm font-medium text-white transition-colors"
+        onClick={onClick}
+        className="w-full rounded-lg py-2 text-sm font-medium text-white transition-colors hover:opacity-90"
         style={{ backgroundColor: "var(--color-accent)" }}
       >
         {action}
